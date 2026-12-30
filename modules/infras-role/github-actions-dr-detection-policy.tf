@@ -114,7 +114,6 @@ locals {
     Effect = "Allow"
     Action = [
       "cloudwatch:PutMetricAlarm",
-      "cloudwatch:PutCompositeAlarm",
       "cloudwatch:DeleteAlarms",
       "cloudwatch:ListTagsForResource",
       "cloudwatch:TagResource",
@@ -124,6 +123,14 @@ locals {
       "arn:aws:cloudwatch:ap-northeast-1:249899229305:alarm:capstone-dr-system-health-check",
       "arn:aws:cloudwatch:ap-northeast-1:249899229305:alarm:capstone-dr-primary-db-outage-confirmed"
     ]
+  }
+
+  # AWS allows composite alarms to be created only with "*".
+  github_actions_dr_detection_composite_alarm_statement = {
+    Sid      = "DrDetectionCompositeAlarm"
+    Effect   = "Allow"
+    Action   = "cloudwatch:PutCompositeAlarm"
+    Resource = "*"
   }
 
   # Read only. Composite alarms can only be described with "*".
@@ -238,6 +245,7 @@ resource "aws_iam_policy" "github_actions_capstone_dr_detection_policy" {
       local.github_actions_dr_detection_pass_role_statement,
       local.github_actions_dr_detection_scheduler_statement,
       local.github_actions_dr_detection_alarm_statement,
+      local.github_actions_dr_detection_composite_alarm_statement,
       local.github_actions_dr_detection_alarm_describe_statement,
       local.github_actions_dr_detection_event_rule_statement,
       local.github_actions_dr_detection_event_archive_statement,
